@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dreamers - Character skills</title>
+    <style>
+        body {
+            text-align: center;
+            background: linear-gradient(to bottom, #1E293B, #4C6EF5);
+            color: #E2E8F0;
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        h1 {
+            padding: 20px;
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: #FACC15;
+            text-shadow: 0 0 5px rgba(250, 204, 21, 0.8);
+            text-transform: uppercase
+;
+        }
+
+        .section-title {
+            cursor: pointer;
+            font-size: 24px;
+            font-weight: bold;
+            color: #FFD700;
+            text-transform: uppercase;
+            margin: 20px 0;
+            border-bottom: 2px solid #FFD700;
+            text-align: left;
+        }
+
+        .section-title:hover {
+            color: #FACC15;
+        }
+
+       
+
+        .dropdown {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr); /* 4 colonne per riga */
+            gap: 15px;
+            padding: 15px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .image-container {
+            position: relative;
+            background: #1E293B;
+            border: 1px solid #ddd;
+            color: #333;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            padding: 10px;
+            max-width: 250px;
+            margin: auto;
+        }
+
+        .image-container img {
+            width: 100%;
+            max-height: 150px;
+            object-fit: cover;
+        }
+
+.image-container.selected {
+    border: 2px solid #FACC15;
+    box-shadow: 0 0 10px #FACC15;
+    transform: scale(1.05);
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+        .points {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 16px;
+            margin: 10px 0;
+            color: #FFD700;
+        }
+
+        .progress-bar {
+            display: flex;
+            gap: 5px;
+            justify-content: center;
+            margin: 10px 0;
+        }
+
+        .progress-bar div {
+            width: 15px;
+            height: 15px;
+            background-color: #FFD700;
+            border-radius: 50%;
+            opacity: 0.3;
+            transition: opacity 0.3s;
+        }
+
+        .progress-bar div.active {
+            opacity: 1;
+        }
+
+        .button-container {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .button {
+            padding: 8px 12px;
+            font-size: 14px;
+            border-radius: 5px;
+            background-color: #A78BFA;
+            color: #1E293B;
+            border: 1px solid #E2E8F0;
+            transition: background-color 0.3s;
+            font-weight: 400;
+        }
+
+        .button:hover {
+            background-color: #FACC15;
+            color: #1E293B;
+            transform: translateY(-2px);
+        }
+
+        .button:active {
+            transform: scale(0.95);
+        }
+
+        .button:disabled {
+            background-color: rgba(255, 255, 255, 0.5);
+            cursor: not-allowed;
+        }
+
+        .image-details {
+            margin-top: 10px;
+        }
+
+        .image-name {
+            font-size: 20px;
+            font-weight: bold;
+            color: #FFD700;
+            text-shadow: 0px 0px 5px rgba(255, 255, 255, 0.8);
+        }
+
+        .rank {
+            font-size: 16px;
+            font-style: italic;
+            color: #FFD700;
+            margin-bottom: 10px;
+        }
+
+        .image-description {
+            font-size: 14px;
+            color: #FFD700;
+            opacity: 0.9;
+        }
+
+        .reset-all-button {
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #FF5733;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+
+        .reset-all-button:hover {
+            background-color: #C70039;
+        }
+
+        .reset-all-button:active {
+            transform: scale(0.95);
+        }
+
+
+    </style>
+</head>
+<body>
+
+
+
+
+    <h1>Dreamers - Scheda del personaggio <button class="reset-all-button" onclick="resetAll()">Resetta tutto</button></h1>
+
+    <h2 class="section-title">Abilità (Hai 4 punti da distribuire tra le tue abilità)</h2>
+    <div id="abilities-container" class="grid-container dropdown"></div>
+
+    <h2 class="section-title">Emozioni (Scegli un'emozione)</h2>
+    <div id="emotions-container" class="grid-container dropdown"></div>
+
+    <script>
+        const skills = [
+            { id: 1, name: "Logica", type: "ability", description: "La capacità di analizzare razionalmente le situazioni, risolvere enigmi e separare i fatti dalle illusioni.", image: "https://i.pinimg.com/736x/70/98/74/709874b30abe759f12147e38470ea0b3.jpg" },
+            { id: 2, name: "Empatia", type: "ability", description: "A profound ability to connect with others' emotions, sense their intentions, and understand their unspoken feelings.", image: "https://i.pinimg.com/736x/75/6d/02/756d02ba7a0c5895c0957811b1d7f316.jpg" },
+            { id: 3, name: "Aisling", type: "ability", description: "Un profondo senso dell'istinto e dell'immaginazione che ti permette di percepire verità nascoste, svelare misteri e connetterti con gli aspetti surreali del mondo dei sogni.", image: "https://i.pinimg.com/736x/d1/09/37/d109379765a0f5243271a4cb39f374b6.jpg" },
+            { id: 4, name: "Solitudione", type: "emotion", description: "Isolamento emotivo o fisico accompagnato dal desiderio di appartenenza.", image: "https://i.pinimg.com/736x/6c/58/31/6c583181ed7197e1c72d82713bcb443a.jpg" },
+            { id: 5, name: "Upset", type: "emotion", description: "Angoscia o disagio causati da conflitti o frustrazioni.", image: "https://i.pinimg.com/736x/0f/89/4c/0f894c99d3ce8c11a456cde18ae4a067.jpg" },
+            { id: 6, name: "Astio", type: "emotion", description: "Profondo odio verso qualcosa o qualcuno percepito come negativo o ingiusto.", image: "https://i.pinimg.com/736x/ca/3e/1b/ca3e1bb68b69900fc78f69754731ed8b.jpg" },
+            { id: 7, name: "Ansia", type: "emotion", description: "Preoccupazione e inquietudine persistenti legate a eventi futuri.", image: "https://i.pinimg.com/736x/1c/ac/28/1cac28755249a808c69376b520923ea4.jpg" },
+            { id: 8, name: "Impotenza", type: "emotion", description: "Sensazione di mancanza di controllo o potere in una situazione.", image: "https://i.pinimg.com/736x/85/b5/b8/85b5b8be2c52eed25befe0580919e65f.jpg" },
+            { id: 9, name: "Allegria", type: "emotion", description: "Felicità vivace e contagiosa espressa con spensieratezza e gioia.", image: "https://i.pinimg.com/736x/d6/bc/46/d6bc46f2bc4d600e9723d81ebcac58e9.jpg" },
+            { id: 10, name: "Ferito", type: "emotion", description: "Dolore emotivo causato da delusione o tradimento, spesso accompagnato da un senso di perdita.", image: "https://i.pinimg.com/736x/54/47/1b/54471b12b4c60c34416869bae22f1231.jpg" },
+            { id: 11, name: "Calma", type: "emotion", description: "Serenità e pace interiore, libere da ansia o turbolenze.", image: "https://i.pinimg.com/736x/3e/b8/0a/3eb80a1ac398a0b56cc9be4c2b8c7cac.jpg" },
+            { id: 12, name: "Timore", type: "emotion", description: "Paura acuta derivante dalla percezione di un pericolo imminente.", image: "https://i.pinimg.com/736x/c9/e5/08/c9e508697bdbea9c4da5122d0a3e1d33.jpg" },
+            { id: 13, name: "Eccitazione", type: "emotion", description: "Entusiasmo energico e aspettativa positiva per qualcosa di imminente.", image: "https://i.pinimg.com/736x/08/7b/fb/087bfb797b7c2cb81344e24761697aea.jpg" },
+            { id: 14, name: "Rabbia", type: "emotion", description: "Una forte reazione emotiva a minacce percepite, ingiustizie o frustrazioni, spesso accompagnata dal desiderio di affrontare o sfidare la fonte.", image: "https://i.pinimg.com/736x/1e/6d/de/1e6dde24f856e008992dfa4c7445f7e6.jpg" },
+            { id: 15, name: "Frustrazione", type: "emotion", description: "Una forma lieve di irritazione causata da inconvenienti ripetitivi o minori, che spesso porta a un senso di disagio o impazienza.", image: "https://i.pinimg.com/736x/a0/f2/32/a0f2325561dfc54f98b6773bbf1429d0.jpg" }
+        ];
+
+        function generateSkillSections() {
+            const abilitiesContainer = document.getElementById("abilities-container");
+            const emotionsContainer = document.getElementById("emotions-container");
+
+            const abilitiesHTML = skills
+                .filter(skill => skill.type === "ability")
+                .map(createSkillCard)
+                .join("");
+
+            const emotionsHTML = skills
+    .filter(skill => skill.type === "emotion")
+    .map(emotion => `
+        <div class="image-container" id="emotion-${emotion.id}">
+            <img src="${emotion.image}" alt="${emotion.name}">
+            <input type="checkbox" onchange="toggleEmotion(${emotion.id})">
+            <div class="image-name">${emotion.name}</div>
+            <div class="image-description">${emotion.description}</div>
+        </div>
+    `)
+    .join("");
+
+
+
+            abilitiesContainer.innerHTML = abilitiesHTML;
+            emotionsContainer.innerHTML = emotionsHTML;
+        }
+
+        function createSkillCard(skill) {
+    if (skill.type === "emotion") {
+        return `
+            <div class="image-container">
+                <img src="${skill.image}" alt="${skill.name}">
+                <div class="image-name">${skill.name}</div>
+                <div class="image-description">${skill.description}</div>
+            </div>
+        `;
+    }
+    return `
+        <div class="image-container">
+            <img src="${skill.image}" alt="${skill.name}">
+            <div class="points" id="points${skill.id}">0</div>
+            <div class="progress-bar" id="progress${skill.id}">
+                ${[...Array(7)].map((_, i) => `<div class="dot"></div>`).join('')}
+            </div>
+            <div class="button-container">
+                <button class="button add-button" onclick="updatePoints(${skill.id}, 'add')">Aggiungi</button>
+                <button class="button remove-button" onclick="updatePoints(${skill.id}, 'remove')">Rimuovi</button>
+                <button class="button reset-button" onclick="updatePoints(${skill.id}, 'reset')">Reset</button>
+            </div>
+            <div class="image-details">
+                <div class="image-name">${skill.name}</div>
+                <div class="rank" id="rank${skill.id}">Senza grado</div>
+                <div class="image-description">${skill.description}</div>
+            </div>
+        </div>
+    `;
+}
+
+
+function toggleEmotion(id) {
+    const emotionElement = document.getElementById(`emotion-${id}`);
+    const checkbox = emotionElement.querySelector('input[type="checkbox"]');
+
+    if (checkbox.checked) {
+        emotionElement.classList.add('selected');
+    } else {
+        emotionElement.classList.remove('selected');
+    }
+}
+
+
+       
+        function updatePoints(id, action) {
+    const pointsElement = document.getElementById(`points${id}`);
+    const progressBar = document.getElementById(`progress${id}`).children;
+    const rankElement = document.getElementById(`rank${id}`);
+    let points = parseInt(pointsElement.textContent);
+
+    // Gestione dei punti
+    if (action === 'add' && points < 7) {
+        points++;
+        progressBar[points - 1].classList.add('active');
+    } else if (action === 'remove' && points > 0) {
+        progressBar[points - 1].classList.remove('active');
+        points--;
+    } else if (action === 'reset') {
+        Array.from(progressBar).forEach(dot => dot.classList.remove('active'));
+        points = 0;
+    } else if (action === 'add' && points >= 7) {
+        alert("Maximum points reached!");
+    }
+
+    // Aggiorna il rank
+    pointsElement.textContent = points;
+    rankElement.textContent = getRank(points);
+}
+
+function getRank(points) {
+    if (points === 0) return "Risvegliato";
+    if (points === 1) return "Noviziato";
+    if (points === 2) return "Noviziato";
+    if (points === 3) return "Avanzato";
+    if (points === 4) return "Avanzato";
+    if (points === 5) return "Maestria";
+    if (points === 6) return "Maestria";
+    if (points === 7) return "Dreamer";
+}
+
+
+
+        function resetAll() {
+    skills.forEach(skill => updatePoints(skill.id, 'reset'));
+    document.querySelectorAll('.image-container input[type="checkbox"]').forEach(input => input.checked = false);
+    document.querySelectorAll('.image-container').forEach(el => el.classList.remove('selected'));
+}
+
+
+
+        document.addEventListener("DOMContentLoaded", () => {
+            generateSkillSections();
+        });
+    </script>
+</body>
+</html>
